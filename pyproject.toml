@@ -1,0 +1,42 @@
+[project]
+name = "shiftlab-test"
+version = "0.1.0"
+description = "ShiftLab CV test task: CycleGAN that degrades clean RU/EN text images for OCR"
+requires-python = ">=3.13"
+dependencies = [
+    # ноутбук / визуализация
+    "jupyterlab>=4.5.7",
+    "matplotlib>=3.10.9",
+    "pandas>=3.0.3",
+    "tqdm>=4.67",
+    # глубокое обучение (CUDA-сборка тянется из индекса pytorch-cu128 ниже)
+    "torch==2.9.1",
+    "torchvision==0.24.1",
+    "torchmetrics>=1.6",
+    "torch-fidelity>=0.3",  # бэкенд InceptionV3 для FID в torchmetrics
+    "scipy>=1.14",          # нужен torchmetrics для FID (матричный корень)
+    "numpy>=2.1",
+    "pillow>=11.0",
+    # OCR-валидация и метрики качества распознавания
+    "easyocr>=1.7.2",       # OCR ru+en, тянет opencv-python-headless, scikit-image и т.п.
+    "jiwer>=3.0",           # CER / WER
+]
+
+# --------------------------------------------------------------------------- #
+# Конфигурация uv: torch и torchvision ставим из CUDA-индекса PyTorch (cu128).
+# Драйвер 575 (CUDA 12.9) совместим с рантаймом cu128; RTX 4060 (sm_89) поддержан.
+# explicit=true => из этого индекса берутся ТОЛЬКО явно привязанные пакеты,
+# всё остальное — из обычного PyPI.
+# --------------------------------------------------------------------------- #
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv]
+# Ноутбук импортирует локальный пакет solution/ — собирать проект как пакет не нужно.
+package = false
